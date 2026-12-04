@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const room_schema = new mongoose.Schema(
   {
+    room_no: { type: Number },
     title: { type: String },
     description: { type: String },
     type: {
@@ -27,5 +28,10 @@ const room_schema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+room_schema.index({ room_no: 1 }, {
+  unique: true,
+  partialFilterExpression: { room_no: { $type: "number" } },
+});
 
 module.exports = mongoose.model("Room", room_schema);

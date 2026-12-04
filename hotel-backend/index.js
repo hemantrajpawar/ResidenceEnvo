@@ -2,10 +2,10 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./Database/db');
+const seedRooms = require('./seed');
 const path = require("path");
 
 dotenv.config();
-connectDB();
 
 const app = express();
 app.use(cors({
@@ -24,6 +24,15 @@ app.use('/api/wishlist', require('./routes/wishlist'));
 app.use('/api/admin', require('./routes/Admin'));
 app.use('/api/analytics', require('./routes/Analytical'));
 app.use('/api/payment', require('./routes/Payment'));
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
+async function start() {
+  await connectDB();
+  await seedRooms();
+  app.listen(process.env.PORT, () => {
+    console.log(`Server running on port ${process.env.PORT}`);
+  });
+}
+
+start().catch((error) => {
+  console.error('Backend startup failed:', error.message);
+  process.exit(1);
 });
